@@ -1,6 +1,4 @@
 class Colorist < Formula
-  include Language::Python::Virtualenv
-
   desc "Make it easy and fast to print terminal messages in colors"
   homepage "https://github.com/jakob-bagterp/colorist-for-python"
   url "https://github.com/jakob-bagterp/colorist-for-python/releases/download/v1.8.16/colorist-1.8.16.tar.gz"
@@ -9,11 +7,16 @@ class Colorist < Formula
 
   depends_on "python@3.10"
 
+  def python3
+    "python3.10"
+  end
+
   def install
-    virtualenv_install_with_resources
+    # Install into python@3.10's site-packages (not an isolated virtualenv), so `import colorist` works.
+    system python3, "-m", "pip", "install", *std_pip_args(build_isolation: true), "."
   end
 
   test do
-    system "true"
+    system python3, "-c", "from colorist import Color; print(f'{Color.GREEN}ok{Color.OFF}')"
   end
 end
