@@ -1,4 +1,6 @@
 class Colorist < Formula
+  include Language::Python::Virtualenv
+
   desc "Make it easy and fast to print terminal messages in colors"
   homepage "https://github.com/jakob-bagterp/colorist-for-python"
   url "https://github.com/jakob-bagterp/colorist-for-python/releases/download/v1.8.16/colorist-1.8.16.tar.gz"
@@ -12,8 +14,12 @@ class Colorist < Formula
   end
 
   def install
-    # Install into python@3.11's site-packages (not an isolated virtualenv), so `import colorist` works.
-    system python3, "-m", "pip", "install", *std_pip_args(build_isolation: true), "."
+    venv = virtualenv_create(libexec, python3)
+    venv.pip_install buildpath
+
+    # Point python@3.11 at the virtualenv, so `import colorist` works without clashing with other formulae.
+    site_packages = Language::Python.site_packages(python3)
+    (prefix/site_packages/"homebrew-colorist.pth").write "#{libexec}/#{site_packages}\n"
   end
 
   test do
